@@ -1,7 +1,7 @@
 // Fails if anything private or secret-looking is committed: tokens, keys, server addresses,
 // internal paths or personal e-mail. Runs in CI and before every release.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
   .split('\n')
@@ -15,9 +15,20 @@ const rules = [
   [/xox[baprs]-[A-Za-z0-9-]{10,}/, 'Slack token'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key'],
   [/\b(?:\d{1,3}\.){3}\d{1,3}\b/, 'IP address'],
-  [/(?:\/srv\/|\/root\/|\/etc\/formion|\/home\/claudeweb)/, 'internal path'],
+  [/(?:\/srv\/|\/root\/|\/etc\/[a-z][\w-]*\/[\w.-]+\.env\b|\/home\/claudeweb)/, 'internal path'],
   [/[A-Za-z0-9._%+-]+@(?:gmail|outlook|yahoo|hotmail)\.com/i, 'personal e-mail'],
 ];
+
+// Extra private names come from an untracked, git-ignored file (one per line),
+// so the list itself never lands in the repository.
+const extra = existsSync('.private-names')
+  ? readFileSync('.private-names', 'utf8')
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  : [];
+for (const w of extra)
+  rules.push([new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), 'private name']);
 const allowIp = /^(?:127\.0\.0\.1|0\.0\.0\.0)$/;
 
 let bad = 0;
