@@ -37,13 +37,13 @@
     "interior-design"
   ],
   "dependencies": {
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.8",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "globals": "^17.15.0",
